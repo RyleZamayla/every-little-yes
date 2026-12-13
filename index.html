@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <!-- viewport-fit=cover lets us paint under the notch / home bar; safe-area insets keep text clear of them -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12051f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="For you" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>For you ❤️</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <!-- Link preview (Messenger, iMessage). Once hosted, put the full https:// address in og:image and og:url. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="For you ❤️" />
+  <meta property="og:description" content="A little something for you. Tap if you're ready." />
+  <meta property="og:image" content="assets/icons/preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main id="app" class="app" data-theme="night" aria-live="polite">
+    <!-- Story slides are rendered in here by js/app.js -->
+    <div id="stage" class="stage"></div>
+
+    <!-- Top chrome: progress bars + title + sound toggle -->
+    <header class="chrome" aria-hidden="true">
+      <div id="bars" class="bars"></div>
+      <div class="chrome-row">
+        <span id="brand" class="brand"></span>
+        <button id="mute" class="icon-btn" type="button" aria-label="Toggle sound">
+          <svg class="i-on" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          <svg class="i-off" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15 8.5l6.5 7m0-7-6.5 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="np-row">
+        <button id="pp" class="pp-btn" type="button" aria-label="Pause">
+          <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14"><rect x="5.5" y="4" width="4.5" height="16" rx="1.4" fill="currentColor"/><rect x="14" y="4" width="4.5" height="16" rx="1.4" fill="currentColor"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M7 4.8v14.4a1.2 1.2 0 0 0 1.8 1l11.6-7.2a1.2 1.2 0 0 0 0-2L8.8 3.8A1.2 1.2 0 0 0 7 4.8z"/></svg>
+        </button>
+        <div id="np" class="np"><span class="eq"><i></i><i></i><i></i></span><span class="np-text"></span></div>
+      </div>
+    </header>
+
+    <!-- Hearts / confetti layer -->
+    <canvas id="fx" class="fx"></canvas>
+
+    <!-- Small floating messages ("tap for sound", "answer first") -->
+    <div id="toast" class="toast" role="status"></div>
+
+    <!-- Opening gate: the first tap here is what lets iPhone Safari start the music -->
+    <section id="gate" class="gate" data-theme="night">
+      <div class="listen" id="listen">
+        <button id="listen-btn" class="listen-btn" type="button" aria-label="Tap if you're ready">
+          <svg class="listen-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" class="lr-track"/>
+            <circle cx="60" cy="60" r="56" class="lr-fill" pathLength="100"/>
+          </svg>
+          <span class="listen-dot"></span>
+          <span class="listen-wave"></span><span class="listen-wave w2"></span>
+        </button>
+        <p class="listen-text">Tap if you're <em>ready</em></p>
+      </div>
+      <div class="gate-inner">
+        <p id="gate-kicker" class="kicker"></p>
+        <button id="gate-btn" class="gift" type="button" aria-label="Open">
+          <span class="gift-heart">
+            <svg viewBox="0 0 32 29" width="100%" height="100%"><path fill="currentColor" d="M16 28.6 13.7 26.5C5.4 19 0 14.1 0 8.2 0 3.4 3.8 0 8.6 0c2.8 0 5.4 1.3 7.4 3.4C18 1.3 20.6 0 23.4 0 28.2 0 32 3.4 32 8.2c0 5.9-5.4 10.8-13.7 18.3L16 28.6z"/></svg>
+          </span>
+        </button>
+        <h1 id="gate-title" class="gate-title"></h1>
+        <p class="gate-hint">Touch me</p>
+      </div>
+    </section>
+
+    <div id="dev" class="dev" hidden></div>
+  </main>
+
+  <!-- Your story lives in content.js: edit that file, not app.js -->
+  <script src="js/content.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
