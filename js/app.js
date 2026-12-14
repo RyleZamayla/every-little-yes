@@ -254,10 +254,12 @@
           <div class="g-track">
             <div class="g-ticks"></div>
             <i class="g-fill"></i>
+            <i class="g-gap"></i>
             <b class="g-actual"><span>actually</span></b>
-            <b class="g-thumb"><span class="g-bubble">0</span><em class="g-drag">drag me</em></b>
+            <b class="g-thumb"><i class="g-face">${s.knob || '🏸'}</i><span class="g-bubble">0</span><em class="g-drag">drag me</em></b>
           </div>
           <div class="g-scale"><span>0</span><span class="g-max"></span></div>
+          <p class="g-vibe" aria-live="polite"></p>
         </div>
         <button type="button" class="btn lockin">Lock it in 🔒</button>
         <p class="verdict mid after"></p>
@@ -919,6 +921,7 @@
         api.progress((k / msgs.length) * (tagged ? 0.85 : 1));
         showTyping();
         if (k === msgs.length) {
+          if (hintEl) hintEl.classList.remove('wait');
           if (!tagged) { setTimeout(api.done, 800); return; }
           tagged.classList.add('likeable');
           api.hint(s.likeHint || 'Double-tap your “Ou” ❤️');
@@ -928,10 +931,22 @@
       const hintEl = el.querySelector('.ix-hint');
       if (hintEl) hintEl.classList.add('wait');
       showTyping();
-      msgs.forEach((m, i) => api.at(900 + i * 1300, deliver));
-      api.at(900 + msgs.length * 1300, () => { if (hintEl) hintEl.classList.remove('wait'); });
+      // Each message arrives 1.3s after the last; a tap brings the next one in now and restarts that clock
+      let gen = 0;
+      const queue = (delay) => {
+        const g = ++gen;
+        api.at(delay, () => { if (g !== gen) return; deliver(); if (k < msgs.length) queue(1300); });
+      };
+      queue(900);
+      const skip = () => {
+        if (k >= msgs.length) return false;
+        deliver();
+        if (k < msgs.length) queue(1300); else gen++;
+        return true;
+      };
+      el._tapNext = skip;   // a tap on the right side of the screen
       onTap(box, (e) => {
-        if (k < msgs.length) return;
+        if (skip()) return;   // a tap on the chat itself
         if (e.target.closest('.msg') === tagged) like(e);
       });
       // Double-tap (or two quick taps) on the tagged bubble
@@ -1063,18 +1078,53 @@
       el.querySelector('.g-ticks').innerHTML = marks.map(([v, l]) =>
         `<i style="left:${(100 * v) / max}%"><span>${l}</span></i>`).join('');
 
+      // Live one-liner under the slider while she drags (days only, unless s.vibes is given)
+      const vibeEl = el.querySelector('.g-vibe');
+      const vibes = s.vibes || (/day/i.test(s.unit || '') ? [
+        [0, 'Zero?! We literally met 😭'],
+        [1, 'Less than a week? Hala 😤'],
+        [7, 'About a week-ish…'],
+        [14, 'A couple of weeks?'],
+        [30, 'Around a month 🤔'],
+        [45, 'Almost two months…'],
+        [60, 'Two-something months 👀'],
+        [90, 'Three months?!'],
+        [120, 'Feels like forever, huh 🥹'],
+        [180, 'Half a year?! Ambitious 😂'],
+      ] : []);
+      let lastVibe = null;
+      const setVibe = (g) => {
+        let line = null;
+        for (const [v, l] of vibes) if (g >= v) line = l;
+        if (!vibeEl || line === lastVibe) return;
+        lastVibe = line;
+        vibeEl.textContent = line || '';
+        vibeEl.classList.remove('pop'); void vibeEl.offsetWidth; vibeEl.classList.add('pop');
+      };
+
       let guess = null, lastTick = -1;
-      const setP = (p) => {
-        guessEl.style.setProperty('--gp', p.toFixed(4));
+      const showGuess = (p) => {
         const g = Math.round(p * max);
         if (g === guess) return;
         guess = g;
         count.textContent = g.toLocaleString();
         bubble.textContent = g.toLocaleString();
         count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump');
+        setVibe(g);
         const tick = marks.filter(([v]) => g >= v).length;
         if (tick !== lastTick) { if (lastTick >= 0 && navigator.vibrate) navigator.vibrate(8); lastTick = tick; }
       };
+      // The knob glides after her finger (instead of jumping) and tilts the way it's moving
+      let target = 0, pos = 0, raf = 0;
+      const glide = () => {
+        const d = target - pos;
+        pos = Math.abs(d) < 0.0005 ? target : pos + d * 0.3;
+        guessEl.style.setProperty('--gp', pos.toFixed(4));
+        guessEl.style.setProperty('--tilt', `${Math.max(-28, Math.min(28, d * 400)).toFixed(1)}deg`);
+        showGuess(pos);
+        raf = pos === target ? 0 : requestAnimationFrame(glide);
+      };
+      const setP = (p) => { target = p; if (!raf) raf = requestAnimationFrame(glide); };
       drag(guessEl, (e, phase) => {
         if (el.classList.contains('locked-in')) return;
         const r = track.getBoundingClientRect();
@@ -1089,6 +1139,10 @@
       });
       onTap(lock, () => {
         if (guess === null || el.classList.contains('locked-in')) return;
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }   // settle the knob where her finger left it
+        pos = target; showGuess(pos);
+        guessEl.style.setProperty('--gp', pos.toFixed(4));
+        guessEl.style.setProperty('--tilt', '0deg');
         el.classList.add('locked-in');
         if (navigator.vibrate) navigator.vibrate(20);
         label.textContent = s.actualLabel || 'Actually…';
@@ -1155,14 +1209,17 @@
         const hearts = $$('.love-heart', el);
         let n = 0;
         api.hint(s.hint || HINTS.hearts);
-        hearts.forEach((h) => onTap(h, () => {
+        const popIt = (h) => {
           if (h.classList.contains('popped')) return;
           h.classList.add('popped');
           el.querySelector(`.love-item[data-i="${h.dataset.i}"]`).classList.add('in');
           burstAt(h, 14, 0.4);
           api.progress(++n / hearts.length);
           if (n === hearts.length) setTimeout(api.done, 700);
-        }));
+        };
+        hearts.forEach((h) => onTap(h, () => popIt(h)));
+        // A "next" tap pops the next sealed heart instead of leaving the slide
+        el._tapNext = () => { const h = hearts.find((x) => !x.classList.contains('popped')); if (!h) return false; popIt(h); return true; };
         return;
       }
       const cards = $$('.flip', el);
@@ -1333,14 +1390,17 @@
           pop(h);
           if (popped === hearts.length) finish(h); else api.at(readTime(h), () => tick(g));
         };
-        hearts.forEach((h) => h.addEventListener('click', (e) => {
-          e.stopPropagation();
+        const tapPop = (h) => {
           if (!pop(h)) return;
           burstAt(h, 14, 0.5);
           if (popped === hearts.length) { gen++; finish(h); return; }
           const g = ++gen; api.at(readTime(h), () => tick(g));   // give her time to read the one she popped
-        }));
-        api.at(800, () => tick(gen));
+        };
+        hearts.forEach((h) => h.addEventListener('click', (e) => { e.stopPropagation(); tapPop(h); }));
+        // A "next" tap pops the next sealed heart instead of leaving the slide
+        el._tapNext = () => { const h = hearts.find((x) => !x.classList.contains('popped')); if (!h) return false; tapPop(h); return true; };
+        // Let the sealed notes settle on screen before the first heart pops (override with firstPop in content.js)
+        api.at(s.firstPop ?? 2200, () => tick(gen));
         return;
       }
       let cards = $$('.flip', el);
@@ -1767,7 +1827,8 @@
     if (swipe) { if (dx < 0) next(); else prev(); return; }
     const r = app.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
-    if (x < 0.3) prev(); else next();
+    if (x < 0.3) prev();
+    else if (!(cur && cur._tapNext && cur._tapNext())) next();   // e.g. pop the next sealed heart first
   }
   app.addEventListener('pointerup', (e) => release(e, false));
   app.addEventListener('pointercancel', (e) => release(e, true));
@@ -1778,7 +1839,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (app.classList.contains('gated')) { if (e.key === 'Enter' || e.key === ' ') openGate(); return; }
-    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowRight') { if (!(cur && cur._tapNext && cur._tapNext())) next(); }
     else if (e.key === 'ArrowLeft') prev();
     else if (e.key === ' ') { e.preventDefault(); setUserPaused(!userPaused); }
   });

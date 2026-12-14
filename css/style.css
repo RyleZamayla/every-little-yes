@@ -851,18 +851,43 @@ em     { font-family: var(--font-serif); font-style: italic; font-weight: 500; l
 
 /* ---------- Stat guess slider (v2) ---------- */
 .guess { --gp: 0; --ap: 0; padding: 46px 6px 4px; margin-top: 6px; }
-.g-track { position: relative; height: 14px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 16%, transparent); box-shadow: inset 0 1px 3px rgba(0,0,0,.15); }
-.g-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--gp) * 100%); border-radius: inherit; background: var(--fg); transition: width .08s linear; }
-.g-ticks i { position: absolute; top: 50%; width: 2px; height: 22px; margin: -11px 0 0 -1px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 35%, transparent); }
-.g-ticks span { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: color-mix(in srgb, var(--fg) 70%, transparent); }
+/* The line is a wave: a repeating squiggle used as a mask, so it takes each theme's colour */
+.guess { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='20' viewBox='0 0 36 20'%3E%3Cpath d='M-18 10 Q-9 16.5 0 10 Q9 3.5 18 10 T36 10 T54 10' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"); --tilt: 0deg; }
+.g-track { position: relative; height: 20px; background: none; border-radius: 0; box-shadow: none; }
+.g-track::before, .g-fill, .g-gap {
+  content: ""; position: absolute; inset: 0;
+  -webkit-mask: var(--wave) 0 50% / 36px 20px repeat-x; mask: var(--wave) 0 50% / 36px 20px repeat-x;
+  animation: waveFlow .7s linear infinite paused;
+}
+.g-track::before { background: color-mix(in srgb, var(--fg) 22%, transparent); }
+.g-fill { width: auto; border-radius: 0; background: var(--fg); clip-path: inset(0 calc((1 - var(--gp)) * 100%) 0 0); }
+.guess.dragging .g-track::before, .guess.dragging .g-fill { animation-play-state: running; }
+@keyframes waveFlow { to { -webkit-mask-position: 36px 50%; mask-position: 36px 50%; } }
+/* On reveal, the stretch between her guess and the real number lights up */
+.g-gap {
+  background: var(--accent2); opacity: 0; transition: opacity .4s;
+  clip-path: inset(0 calc((1 - max(var(--gp), var(--ap))) * 100%) 0 calc(min(var(--gp), var(--ap)) * 100%));
+}
+.guess.revealing .g-gap { opacity: 1; }
+.guess.revealing .g-fill { clip-path: inset(0 calc((1 - min(var(--gp), var(--ap))) * 100%) 0 0); }
+.g-ticks i { position: absolute; top: calc(100% + 3px); width: 2px; height: 6px; margin-left: -1px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 40%, transparent); transition: opacity .3s; }
+.g-ticks span { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: color-mix(in srgb, var(--fg) 70%, transparent); }
 .g-thumb {
   position: absolute; top: 50%; left: calc(var(--gp) * 100%); z-index: 3;
-  width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
-  background: var(--fg); box-shadow: 0 8px 20px rgba(0,0,0,.28), inset 0 0 0 6px var(--bg);
-  transition: transform .2s var(--spring);
+  width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  background: var(--fg); box-shadow: 0 8px 20px rgba(0,0,0,.28), inset 0 0 0 4px color-mix(in srgb, var(--bg) 60%, var(--fg));
+  transition: transform .25s var(--spring);
 }
+.g-face { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 22px; line-height: 1; transform: rotate(var(--tilt)); }
+.guess:not(.touched) .g-face { animation: knobWiggle 1.6s ease-in-out infinite; }
+@keyframes knobWiggle { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-16deg); } 80% { transform: rotate(14deg); } 90% { transform: rotate(-6deg); } }
+.g-vibe { min-height: 1.4em; margin: 14px -6px 0; font-weight: 800; font-size: 18px; color: var(--fg); opacity: 0; transition: opacity .25s; }
+.guess.touched .g-vibe { opacity: 1; }
+.g-vibe.pop { animation: vibePop .35s var(--spring); }
+@keyframes vibePop { from { transform: translateY(6px) scale(.96); opacity: .3; } }
+.locked-in .guess .g-vibe { display: none; }
 .g-thumb::after { content: none !important; }
-.guess.dragging .g-thumb { transform: scale(1.18); }
+.guess.dragging .g-thumb { transform: scale(1.15); }
 .g-bubble {
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%) scale(.6); opacity: 0;
   padding: 5px 10px; border-radius: 10px; background: var(--fg); color: var(--bg);
@@ -891,7 +916,7 @@ em     { font-family: var(--font-serif); font-style: italic; font-weight: 500; l
 }
 .g-actual span { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent2); }
 .guess.revealing .g-actual { opacity: 1; transform: scale(1); }
-.guess.revealing .g-ticks span { opacity: 0; transition: opacity .3s; }
+.guess.revealing .g-ticks i, .guess.revealing .g-ticks span { opacity: 0; transition: opacity .3s; }
 .verdict { min-height: 1.3em; font-weight: 800; }
 
 /* Photo slides can loop a silent clip instead of a still */
@@ -1168,3 +1193,9 @@ em     { font-family: var(--font-serif); font-style: italic; font-weight: 500; l
 .collage .polaroid { width: min(54%, calc(41cqh - 40px)); }
 .collage .polaroid.wide { width: min(70%, calc(60cqh - 40px)); }
 .collage.four .polaroid { width: min(47%, calc(38cqh - 34px)); }
+
+/* Reveal polish: her pick stays solid (just smaller), "actually" is a clean ring with a pill label */
+.locked-in .g-thumb { transform: scale(.78); opacity: 1; box-shadow: 0 4px 10px rgba(0,0,0,.2), inset 0 0 0 4px color-mix(in srgb, var(--bg) 60%, var(--fg)); }
+.locked-in .g-bubble { font-size: 14px; }
+.g-actual { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: var(--bg); border: 5px solid var(--accent2); box-shadow: 0 3px 10px rgba(0,0,0,.2); box-sizing: border-box; }
+.g-actual span { top: 24px; padding: 3px 8px; border-radius: 999px; background: var(--accent2); color: var(--bg); font-size: 10px; letter-spacing: .1em; }
