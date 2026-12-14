@@ -138,8 +138,8 @@ window.STORY = {
       // Two numbers on one slide; they count up one after the other
       type: 'stats', theme: 'wine',
       items: [
-        { kicker: 'Cafés we’ve hopped', value: 5, unit: 'and counting',
-          note: 'Katunga, Brew Break, Chase the Bee, Fukuro, Mad Cafe. Next one’s on *me* ☕' },
+        { kicker: 'Cafés we’ve hopped', value: 10, unit: 'and counting',
+          note: 'Katunga, Brew Break, Chase the Bee, Fukuro, Mad Cafe, Cafe 14:15, 1% Cafe, Higala Ridge Food & Park, AM/PM Cafe, Dongee & Co. And probably more I’ve lost track of. Next one’s on *me* ☕' },
         { kicker: 'Favours I said yes to', value: 100, suffix: '%', unit: 'of them',
           note: 'Honestly, I stopped counting. I just kept saying yes.' },
       ],
@@ -183,7 +183,7 @@ window.STORY = {
       question: 'Where was *this*?',
       src: 'assets/images/quiz-1.jpg', label: 'Quiz photo', aspect: '3 / 4',
       full: 'assets/images/quiz-1-full.jpg', fullFocus: '58% 44%',   // shown after the right answer; focus = where the close-up sits in it
-      options: ['Café Katunga', 'Brew Break', 'MCDO'],
+      options: ['Chase the Bee', 'Brew Break', 'Fukuro'],
       answer: 1,                // index of the right option (0 = first)
       reveal: 'Brew Break! Home of the *pinaka lami* nga cinnamon coffee ever. ☕\nP.S. Kuya was caught smiling while we took our photos 👀',
     },
@@ -277,14 +277,14 @@ window.STORY = {
       src: 'assets/images/quiz-1-full.jpg', label: 'Us at Brew Break',
       stats: [
         { value: '{days}', label: 'days of us' },
-        { value: '5',      label: 'cafés hopped' },
+        { value: '10',     label: 'cafés hopped' },
         { value: '0',      label: 'favours I said no to' },
       ],
       topMemories: ['Badbuds queueing', '“Naa naka sa gc?”', 'Tinago Falls'],
       topSongs: ['Wa Gyuy Nag Dahom', 'Palagi', 'Tahanan'],
       stub: [
         { label: 'Started', value: 'Badbuds · Oct 5' },
-        { label: 'Next stop', value: 'Café no. 6 ☕' },
+        { label: 'Next stop', value: 'Café no. 11 ☕' },
       ],
       note: 'Screenshot this. It’s officially official.',
       // Shown a few seconds into the card: saves an all-day event on the day she said yes, every year

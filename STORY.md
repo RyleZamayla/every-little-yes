@@ -12,7 +12,7 @@ The story has 21 slides and runs about 5–6 minutes, depending on how long she 
 | How we met | Badbuds queueing (badminton), **October 5, 2026**. The days counter starts here. |
 | Theme | Small yeses → commitment. Her first *"Ou"* in your first chat (Oct 6) is the starting point. |
 | The ask | **"So… can I make it official?"** with a red heart **Ou!** and a **Dili** guarded by a cat that eventually carries it away. |
-| Finale | A keepsake ticket: "Official since [the day she says yes]", 70+ days, 5 cafés, 0 favours said no to, top memories and songs. |
+| Finale | A keepsake ticket: "Official since [the day she says yes]", 70+ days, 10 cafés, 0 favours said no to, top memories and songs. |
 | Delivery | Opened on her own phone from a QR code left in her room. |
 
 ## The story, slide by slide
@@ -27,7 +27,7 @@ The story has 21 slides and runs about 5–6 minutes, depending on how long she 
 | 6 | Six real favour screenshots, each with context | **stamps each YES** | |
 | 7 | First photos together as “friends” (Café Katunga) | watches | |
 | 8 | Days since Badbuds | **guesses with the slider** | Dilaw |
-| 9 | 5 cafés hopped · 100% of favours said yes to | watches | |
+| 9 | 10 cafés hopped · 100% of favours said yes to | watches | |
 | 10 | Favourite versions of you (cat, café, helmet) | watches | Paraluman |
 | 11 | Tinago Falls clip, on my birthday (Nov 21) | watches | |
 | 12 | Top 5 places countdown, #1 Badbuds | watches | |
